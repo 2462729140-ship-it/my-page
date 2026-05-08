@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>流浪猫狗救援中心</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* 全局通用样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #fafafa;
+        }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-outline {
+            border: 1px solid #3b82f6;
+            color: #3b82f6;
+            background-color: transparent;
+        }
+        .btn-outline:hover {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        .btn-success { background-color: #22c55e; color: white; }
+        .btn-success:hover { background-color: #16a34a; }
+        .btn-danger { background-color: #dc2626; color: white; }
+        .btn-danger:hover { background-color: #b91c1c; }
+        .btn-warning { background-color: #eab308; color: #1e293b; }
+        .btn-warning:hover { background-color: #ca8a04; }
+        .btn-admin {
+            background-color: #1e40af;
+            color: white;
+            margin-left: 10px;
+        }
+        .btn-admin:hover {
+            background-color: #1e3a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.3);
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 4px;
+        }
+        .btn-block { width: 100%; justify-content: center; }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-pending { background-color: #fef3c7; color: #92400e; }
+        .status-approved { background-color: #dcfce7; color: #166534; }
+        .status-rejected { background-color: #fee2e2; color: #991b1b; }
+        .status-available { background-color: #e0f2fe; color: #0369a1; }
+        .status-adopted { background-color: #dcfce7; color: #166534; }
+        .status-active { background-color: #dcfce7; color: #166534; }
+        .status-disabled { background-color: #fee2e2; color: #991b1b; }
+
+        /* ========== 前台页面样式 ========== */
+        /* 前台导航栏 */
+        .front-navbar {
+            width: 100%;
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+        .front-navbar-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        .front-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+            cursor: pointer;
+        }
+        .front-logo i {
+            color: #3b82f6;
+            font-size: 24px;
+        }
+        .front-nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 35px;
+        }
+        .front-nav-item {
+            font-size: 15px;
+            font-weight: 500;
+            color: #475569;
+            transition: color 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        .front-nav-item:hover, .front-nav-item.active {
+            color: #3b82f6;
+        }
+        .front-nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #3b82f6;
+        }
+        .front-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        /* 前台主内容容器 */
+        .front-main {
+            min-height: calc(100vh - 70px - 300px);
+        }
+        /* 前台Banner */
+        .front-banner {
+            width: 100%;
+            height: 550px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 0 25px;
+        }
+        .front-banner-content h1 {
+            font-size: 48px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        .front-banner-content p {
+            font-size: 18px;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            opacity: 0.9;
+        }
+        .front-banner-btns {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .banner-btn-white {
+            background-color: white;
+            color: #3b82f6;
+            padding: 12px 30px;
+            font-size: 16px;
+        }
+        .banner-btn-white:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+        }
+        .banner-btn-outline {
+            border: 2px solid white;
+            color: white;
+            background-color: transparent;
+            padding: 12px 30px;
+            font-size: 16px;
+        }
+        .banner-btn-outline:hover {
+            background-color: white;
+            color: #3b82f6;
+        }
+        /* 前台内容板块 */
+        .front-section {
+            max-width: 1400px;
+            margin: 80px auto;
+            padding: 0 25px;
+        }
+        .front-section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .front-section-title h2 {
+            font-size: 32px;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+        .front-section-title p {
+            color: #64748b;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .front-section-title.left {
+            text-align: left;
+        }
+        .front-card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        .front-card {
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+        .front-card:hover {
+            transform: translateY(-8px);
+        }
+        .front-card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+        .front-card-content {
+            padding: 20px;
+        }
+        .front-card-content h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #1e293b;
+            cursor: pointer;
+        }
+        .front-card-content p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .front-card-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+        .front-story-card {
+            display: flex;
+            gap: 20px;
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+            transition: transform 0.3s;
+        }
+        .front-story-card:hover {
+            transform: translateY(-3px);
+        }
+        .front-story-img {
+            width: 300px;
+            height: 200px;
+            object-fit: cover;
+        }
+        .front-story-content {
+            padding: 25px;
+            flex: 1;
+        }
+        .front-story-content h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #1e293b;
+            cursor: pointer;
+        }
+        .front-story-content p {
+            color: #64748b;
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .front-story-time {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        .donation-way-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .donation-way-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+        }
+        .donation-way-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 20px;
+        }
+        .donation-way-card h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #1e293b;
+        }
+        .donation-way-card p {
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+        .about-content {
+            background-color: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.05);
+        }
+        .about-content h3 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+        .about-content p {
+            color: #475569;
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+            text-align: center;
+        }
+        .about-stat-item h4 {
+            font-size: 36px;
+            color: #3b82f6;
+            margin-bottom: 5px;
+        }
+        .about-stat-item p {
+            color: #64748b;
+            font-size: 14px;
+        }
+        /* 前台页脚 */
+        .front-footer {
+            background-color: #1e293b;
+            color: white;
+            padding: 60px 25px 20px;
+            margin-top: 80px;
+        }
+        .front-footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .front-footer-col h3 {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        .front-footer-col p, .front-footer-col a {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 2;
+            display: block;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+        .front-footer-col a:hover {
+            color: #3b82f6;
+        }
+        .front-footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #334155;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        /* ========== 后台管理系统样式 ========== */
+        .admin-container { display: flex; min-height: 100vh; }
+        /* 后台侧边栏 */
+        .admin-sidebar {
+            width: 220px;
+            background-color: #27374d;
+            color: white;
+            transition: all 0.3s;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+        .admin-sidebar-header {
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid #3a4b63;
+            margin-bottom: 10px;
+        }
+        .admin-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            background-color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .admin-sidebar-header h2 { font-size: 18px; margin-bottom: 3px; font-weight: 500; }
+        .admin-sidebar-header p { font-size: 12px; color: #94a3b8; }
+        .admin-sidebar-menu { padding: 10px 0; flex: 1; }
+        .admin-menu-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            position: relative;
+        }
+        .admin-menu-item:hover, .admin-menu-item.active {
+            background-color: #1e293b;
+            border-left: 3px solid #3b82f6;
+        }
+        .admin-menu-item i { width: 20px; margin-right: 10px; font-size: 16px; text-align: center; }
+        .admin-menu-text { font-size: 14px; }
+        .admin-menu-badge {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #dc2626;
+            color: white;
+            font-size: 11px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .admin-sidebar-footer {
+            padding: 15px 20px;
+            text-align: center;
+            border-top: 1px solid #3a4b63;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+        /* 后台主内容区 */
+        .admin-main-content {
+            flex: 1;
+            margin-left: 220px;
+            transition: all 0.3s;
+            min-height: 100vh;
+            background-color: #f5f7fa;
+        }
+        /* 后台顶部导航 */
+        .admin-top-navbar {
+            background-color: white;
+            padding: 12px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+        .admin-top-nav-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .admin-search-box {
+            position: relative;
+        }
+        .admin-search-box input {
+            padding: 8px 15px 8px 35px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            width: 220px;
+            font-size: 14px;
+        }
+        .admin-search-box i {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+        .admin-top-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .admin-notification { position: relative; cursor: pointer; font-size: 18px; color: #475569; }
+        .admin-notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #dc2626;
+            color: white;
+            font-size: 10px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .admin-user-dropdown { position: relative; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .admin-user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .admin-user-name { font-weight: 500; font-size: 14px; color: #475569; }
+        .admin-dropdown-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: white;
+            min-width: 180px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            display: none;
+            z-index: 100;
+            margin-top: 10px;
+        }
+        .admin-dropdown-menu.show { display: block; }
+        .admin-dropdown-item {
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .admin-dropdown-item:hover { background-color: #f8fafc; }
+        .admin-dropdown-item i { margin-right: 10px; width: 16px; text-align: center; }
+        .admin-dropdown-divider { height: 1px; background-color: #e2e8f0; margin: 5px 0; }
+        /* 后台内容区 */
+        .admin-content-area { padding: 25px; }
+        .admin-page-header { margin-bottom: 25px; }
+        .admin-page-title h1 { font-size: 22px; color: #1e293b; margin-bottom: 4px; font-weight: 600; }
+        .admin-page-title p { color: #64748b; font-size: 14px; }
+        .admin-page-header-with-btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        /* 后台筛选栏 */
+        .admin-filter-bar {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            align-items: end;
+        }
+        .admin-filter-group label {
+            display: block;
+            font-size: 14px;
+            color: #475569;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .admin-filter-group select, .admin-filter-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+        }
+        .admin-filter-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        /* 后  数据表格 */
+        .admin-data-table-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .admin-table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .admin-table-title h3 { font-size: 16px; color: #1e293b; font-weight: 600; }
+        .admin-table-title p { font-size: 13px; color: #64748b; margin-top: 2px; }
+        .admin-table-actions { display: flex; gap: 10px; }
+        .admin-table { width: 100%; border-collapse: collapse; }
+        .admin-table thead { background-color: #f8fafc; }
+        .admin-table th {
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 2px solid #e2e8f0;
+            font-size: 14px;
+        }
+        .admin-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+            font-size: 14px;
+        }
+        .admin-table tbody tr:hover { background-color: #f8fafc; }
+        .admin-animal-info-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .admin-animal-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+        .admin-animal-name-wrap p {
+            font-weight: 500;
+            color: #1e293b;
+        }
+        .admin-animal-name-wrap span {
+            font-size: 12px;
+            color: #64748b;
+        }
+        .admin-action-buttons { display: flex; gap: 6px; }
+        /* 后台标签页 */
+        .admin-tabs-nav {
+            display: flex;
+            gap: 2px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+        .admin-tab-item {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .admin-tab-item.active {
+            color: #3b82f6;
+            border-bottom-color: #3b82f6;
+        }
+        .admin-tab-item:hover {
+            color: #3b82f6;
+        }
+        /* 后台仪表板样式 */
+        .admin-dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .admin-dashboard-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+        .admin-dashboard-card:hover { transform: translateY(-3px); }
+        .admin-card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 22px;
+            color: white;
+        }
+        .admin-card-icon.blue { background-color: #3b82f6; }
+        .admin-card-icon.green { background-color: #22c55e; }
+        .admin-card-icon.orange { background-color: #f97316; }
+        .admin-card-icon.red { background-color: #dc2626; }
+        .admin-card-content h3 { font-size: 26px; margin-bottom: 3px; }
+        .admin-card-content p { color: #64748b; font-size: 14px; }
+        .admin-charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .admin-chart-box {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+        }
+        .admin-chart-title { font-size: 16px; font-weight: 600; margin-bottom: 15px; color: #1e293b; }
+        .admin-chart-placeholder {
+            height: 250px;
+            background-color: #f8fafc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+        }
+        .admin-activity-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+        }
+        .admin-activity-list { max-height: 300px; overflow-y: auto; }
+        .admin-activity-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .admin-activity-item:last-child { border-bottom: none; }
+        .admin-activity-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        .admin-activity-icon.blue { background-color: #3b82f6; }
+        .admin-activity-icon.green { background-color: #22c55e; }
+        .admin-activity-icon.orange { background-color: #f97316; }
+        .admin-activity-content { flex: 1; }
+        .admin-activity-title { font-weight: 500; margin-bottom: 3px; font-size: 14px; }
+        .admin-activity-time { font-size: 12px; color: #94a3b8; }
+
+        /* ========== 弹窗通用样式 ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-box.small { max-width: 500px; }
+        .modal-header {
+            background-color: #3b82f6;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 8px 8px 0 0;
+        }
+        .modal-header h3 { font-size: 18px; font-weight: 600; }
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .modal-body {
+            padding: 25px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #475569;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .form-group label .required { color: #dc2626; }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .info-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .info-card {
+            background-color: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .info-card h4 {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 15px;
+            color: #1e293b;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-row .label { font-size: 14px; color: #64748b; }
+        .info-row .value { font-size: 14px; color: #1e293b; font-weight: 500; }
+        .full-width-card {
+            background-color: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .full-width-card h4 {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 15px;
+            color: #1e293b;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        /* 页面显示控制 */
+        #frontPage { display: block; }
+        #adminPage { display: none; }
+        .front-page { display: none; }
+        .front-page.active { display: block; }
+
+        /* 响应式适配 */
+        @media (max-width: 992px) {
+            .front-nav-menu { display: none; }
+            .front-banner-content h1 { font-size: 36px; }
+            .admin-sidebar { width: 70px; }
+            .admin-menu-text, .admin-sidebar-header h2, .admin-sidebar-header p, .admin-menu-badge, .admin-sidebar-footer { display: none; }
+            .admin-menu-item { justify-content: center; padding: 15px; border-left: none; border-right: 3px solid transparent; }
+            .admin-menu-item:hover, .admin-menu-item.active { border-left: none; border-right: 3px solid #3b82f6; }
+            .admin-menu-item i { margin-right: 0; font-size: 18px; }
+            .admin-main-content { margin-left: 70px; }
+            .admin-filter-bar { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            .info-cards { grid-template-columns: 1fr; }
+            .front-story-card { flex-direction: column; }
+            .front-story-img { width: 100%; }
+        }
+        @media (max-width: 768px) {
+            .admin-main-content { margin-left: 0; }
+            .admin-sidebar { transform: translateX(-100%); }
+            .admin-sidebar.show { transform: translateX(0); }
+            .admin-menu-text, .admin-sidebar-header h2, .admin-sidebar-header p, .admin-menu-badge, .admin-sidebar-footer { display: block; }
+            .admin-menu-item { justify-content: flex-start; padding: 12px 20px; border-left: 3px solid transparent; border-right: none; }
+            .admin-menu-item:hover, .admin-menu-item.active { border-left: 3px solid #3b82f6; border-right: none; }
+            .admin-menu-item i { margin-right: 10px; font-size: 16px; }
+            .front-banner-content h1 { font-size: 28px; }
+            .front-banner-btns { flex-direction: column; }
+            .admin-dashboard-cards { grid-template-columns: repeat(2, 1fr); }
+            .admin-charts-container { grid-template-columns: 1fr; }
+            .admin-data-table-container { overflow-x: auto; }
+            .admin-table { min-width: 800px; }
+        }
+        @media (max-width: 576px) {
+            .front-logo span { display: none; }
+            .front-nav-right .btn-outline { display: none; }
+            .front-navbar-container { padding: 0 15px; }
+            .admin-dashboard-cards { grid-template-columns: 1fr; }
+            .admin-table-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .admin-search-box { display: none; }
+            .admin-content-area { padding: 15px; }
+            .front-section { padding: 0 15px; }
+            .about-content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ========== 前台页面 ========== -->
+    <div id="frontPage">
+        <!-- 前台导航栏 -->
+        <nav class="front-navbar">
+            <div class="front-navbar-container">
+                <div class="front-logo" onclick="switchFrontPage('home')">
+                    <i class="fas fa-paw"></i>
+                    <span>流浪猫狗救援中心</span>
+                </div>
+
+                <ul class="front-nav-menu">
+                    <li class="front-nav-item active" data-page="home" onclick="switchFrontPage('home')">首页</li>
+                    <li class="front-nav-item" data-page="adoption" onclick="switchFrontPage('adoption')">领养中心</li>
+                    <li class="front-nav-item" data-page="story" onclick="switchFrontPage('story')">救助故事</li>
+                    <li class="front-nav-item" data-page="donation" onclick="switchFrontPage('donation')">捐赠通道</li>
+                    <li class="front-nav-item" data-page="about" onclick="switchFrontPage('about')">关于我们</li>
+                </ul>
+
+                <div class="front-nav-right">
+                    <button class="btn btn-outline" onclick="openModal('loginModal')">登录</button>
+                    <button class="btn btn-primary" onclick="openModal('registerModal')">注册</button>
+                    <!-- 后台管理按钮，完全保留原有跳转逻辑 -->
+                    <button class="btn btn-admin" onclick="switchPage('admin')">
+                        <i class="fas fa-cog"></i> 后台管理
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 前台主内容区 -->
+        <main class="front-main">
+            <!-- 首页 -->
+            <div id="frontHome" class="front-page active">
+                <!-- 前台Banner -->
+                <section class="front-banner">
+                    <div class="front-banner-content">
+                        <h1>用爱，给它们一个家</h1>
+                        <p>我们致力于救助流浪猫狗，为每一个小生命寻找温暖的归宿，感谢每一位爱心人士的支持与帮助</p>
+                        <div class="front-banner-btns">
+                            <a class="btn banner-btn-white" onclick="switchFrontPage('adoption')">我要领养</a>
+                            <a class="btn banner-btn-outline" onclick="switchFrontPage('donation')">我要捐赠</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 待领养宠物板块 -->
+                <section class="front-section">
+                    <div class="front-section-title">
+                        <h2>待领养的小可爱</h2>
+                        <p>每一只流浪的毛孩子，都在等待一个永远的家</p>
+                    </div>
+                    <div class="front-card-grid">
+                        <div class="front-card" data-animal-id="101">
+                            <img src="https://images.unsplash.com/photo-1574158622682-e40e69881006?w=500&h=300&fit=crop" class="front-card-img" alt="小白" onclick="openAnimalDetail(101)">
+                            <div class="front-card-content">
+                                <span class="front-card-tag">待领养</span>
+                                <h3 onclick="openAnimalDetail(101)">小白</h3>
+                                <p>中华田园猫 | 青年 | 母</p>
+                                <button class="btn btn-outline btn-sm" onclick="openAnimalDetail(101)">查看详情</button>
+                            </div>
+                        </div>
+                        <div class="front-card" data-animal-id="102">
+                            <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=500&h=300&fit=crop" class="front-card-img" alt="旺财" onclick="openAnimalDetail(102)">
+                            <div class="front-card-content">
+                                <span class="front-card-tag">待领养</span>
+                                <h3 onclick="openAnimalDetail(102)">旺财</h3>
+                                <p>混种犬 | 成年 | 公</p>
+                                <button class="btn btn-outline btn-sm" onclick="openAnimalDetail(102)">查看详情</button>
+                            </div>
+                        </div>
+                        <div class="front-card" data-animal-id="103">
+                            <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=500&h=300&fit=crop" class="front-card-img" alt="小花" onclick="openAnimalDetail(103)">
+                            <div class="front-card-content">
+                                <span class="front-card-tag">审核中</span>
+                                <h3 onclick="openAnimalDetail(103)">小花</h3>
+                                <p>三花猫 | 幼年 | 母</p>
+                                <button class="btn btn-outline btn-sm" onclick="openAnimalDetail(103)">查看详情</button>
+                            </div>
+                        </div>
+                        <div class="front-card" data-animal-id="105">
+                            <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=500&h=300&fit=crop" class="front-card-img" alt="乐乐" onclick="openAnimalDetail(105)">
+                            <div class="front-card-content">
+                                <span class="front-card-tag">待领养</span>
+                                <h3 onclick="openAnimalDetail(105)">乐乐</h3>
+                                <p>金毛寻回犬 | 成年 | 母</p>
+                                <button class="btn btn-outline btn-sm" onclick="openAnimalDetail(105)">查看详情</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 救助故事板块 -->
+                <section class="front-section" style="background-color: #f8fafc; padding: 80px 25px; max-width: 100%;">
+                    <div class="front-section-title">
+                        <h2>救助故事</h2>
+                        <p>每一个生命，都值得被温柔以待</p>
+                    </div>
+                    <div class="front-section" style="margin: 0 auto; padding: 0;">
+                        <div class="front-story-card">
+                            <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=500&h=300&fit=crop" class="front-story-img" alt="旺财的故事">
+                            <div class="front-story-content">
+                                <h3 onclick="openStoryDetail('旺财的故事')">旺财的故事：从流浪街头到温暖新家</h3>
+                                <p>旺财是我们在寒冬的街头发现的，当时它蜷缩在垃圾桶旁，浑身是伤，对人类充满了恐惧。经过我们3个月的治疗和照顾，它慢慢打开了心扉，变得活泼亲人。现在它已经找到了爱它的主人，过上了幸福的生活。</p>
+                                <div class="front-story-time">发布时间：2025-10-10</div>
+                            </div>
+                        </div>
+                        <div class="front-story-card">
+                            <img src="https://images.unsplash.com/photo-1574158622682-e40e69881006?w=500&h=300&fit=crop" class="front-story-img" alt="小白的故事">
+                            <div class="front-story-content">
+                                <h3 onclick="openStoryDetail('小白的故事')">小白的故事：被遗弃的它，终于等到了爱</h3>
+                                <p>小白被主人遗弃在小区门口，在原地等了整整3天。被我们救助时，它不吃不喝，情绪非常低落。经过志愿者的耐心陪伴，它慢慢恢复了活力。现在的它，是一只粘人可爱的小猫咪，正在等待一个永远的家。</p>
+                                <div class="front-story-time">发布时间：2025-10-08</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 领养中心页面 -->
+            <div id="frontAdoption" class="front-page">
+                <section class="front-section">
+                    <div class="front-section-title left">
+                        <h2>领养中心</h2>
+                        <p>以领养代替购买，给流浪的它们一个温暖的家</p>
+                    </div>
+                    <div class="admin-filter-bar" style="margin-bottom: 40px;">
+                        <div class="admin-filter-group">
+                            <label>动物类型</label>
+                            <select id="adoptionTypeFilter">
+                                <option value="all">全部类型</option>
+                                <option value="猫咪">猫咪</option>
+                                <option value="狗狗">狗狗</option>
+                            </select>
+                        </div>
+                        <div class="admin-filter-group">
+                            <label>领养状态</label>
+                            <select id="adoptionStatusFilter">
+                                <option value="all">全部状态</option>
+                                <option value="待领养">待领养</option>
+                                <option value="审核中">审核中</option>
+                                <option value="已领养">已领养</option>
+                            </select>
+                        </div>
+                        <div class="admin-filter-actions">
+                            <button class="btn btn-outline" onclick="resetAdoptionFilter()">重置</button>
+                            <button class="btn btn-primary" onclick="filterAdoptionList()">筛选</button>
+                        </div>
+                    </div>
+                    <div class="front-card-grid" id="adoptionList">
+                        <!-- 由 JavaScript 在页面加载时渲染领养列表 -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- 救助故事页面 -->
+            <div id="frontStory" class="front-page">
+                <section class="front-section">
+                    <div class="front-section-title left">
+                        <h2>救助故事</h2>
+                        <p>记录我们与毛孩子们的温暖瞬间</p>
+                    </div>
+                    <div class="front-story-card">
+                        <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=500&h=300&fit=crop" class="front-story-img" alt="旺财的故事">
+                        <div class="front-story-content">
+                            <h3 onclick="openStoryDetail('旺财的故事')">旺财的故事：从流浪街头到温暖新家</h3>
+                            <p>旺财是我们在寒冬的街头发现的，当时它蜷缩在垃圾桶旁，浑身是伤，对人类充满了恐惧。经过我们3个月的治疗和照顾，它慢慢打开了心扉，变得活泼亲人。现在它已经找到了爱它的主人，过上了幸福的生活。</p>
+                            <div class="front-story-time">发布时间：2025-10-10</div>
+                        </div>
+                    </div>
+                    <div class="front-story-card">
+                        <img src="https://images.unsplash.com/photo-1574158622682-e40e69881006?w=500&h=300&fit=crop" class="front-story-img" alt="小白的故事">
+                        <div class="front-story-content">
+                            <h3 onclick="openStoryDetail('小白的故事')">小白的故事：被遗弃的它，终于等到了爱</h3>
+                            <p>小白被主人遗弃在小区门口，在原地等了整整3天。被我们救助时，它不吃不喝，情绪非常低落。经过志愿者的耐心陪伴，它慢慢恢复了活力。现在的它，是一只粘人可爱的小猫咪，正在等待一个永远的家。</p>
+                            <div class="front-story-time">发布时间：2025-10-08</div>
+                        </div>
+                    </div>
+                    <div class="front-story-card">
+                        <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=500&h=300&fit=crop" class="front-story-img" alt="乐乐的故事">
+                        <div class="front-story-content">
+                            <h3 onclick="openStoryDetail('乐乐的故事')">乐乐的故事：繁殖场弃犬的新生</h3>
+                            <p>乐乐是从非法繁殖场救助出来的，它的一生都被关在狭小的笼子里，从未感受过自由和爱。刚到救助站时，它非常胆小，不敢与人接触。经过一年的康复和训练，它现在已经变成了一只开朗温顺的狗狗，学会了撒娇和玩耍，正在等待一个能包容它的家。</p>
+                            <div class="front-story-time">发布时间：2025-10-05</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 捐赠通道页面 -->
+            <div id="frontDonation" class="front-page">
+                <section class="front-section">
+                    <div class="front-section-title">
+                        <h2>捐赠通道</h2>
+                        <p>您的每一份爱心，都能成为它们活下去的希望</p>
+                    </div>
+                    <div class="donation-way-grid">
+                        <div class="donation-way-card">
+                            <div class="donation-way-icon">
+                                <i class="fas fa-weixin"></i>
+                            </div>
+                            <h3>微信捐赠</h3>
+                            <p>扫描下方二维码，通过微信进  爱心捐赠</p>
+                            <div style="width: 150px; height: 150px; background-color: #f1f5f9; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; color: #64748b;">微信收款码</div>
+                            <button class="btn btn-primary btn-block" onclick="alert('感谢您的爱心捐赠！')">确认捐赠</button>
+                        </div>
+                        <div class="donation-way-card">
+                            <div class="donation-way-icon">
+                                <i class="fas fa-alipay"></i>
+                            </div>
+                            <h3>支付宝捐赠</h3>
+                            <p>扫描下方二维码，通过支付宝进行爱心捐赠</p>
+                            <div style="width: 150px; height: 150px; background-color: #f1f5f9; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; color: #64748b;">支付宝收款码</div>
+                            <button class="btn btn-primary btn-block" onclick="alert('感谢您的爱心捐赠！')">确认捐赠</button>
+                        </div>
+                        <div class="donation-way-card">
+                            <div class="donation-way-icon">
+                                <i class="fas fa-bank"></i>
+                            </div>
+                            <h3>银行转账</h3>
+                            <p>通过银行对公账户进行爱心捐赠</p>
+                            <p style="text-align: left; margin-bottom: 5px;"><strong>开户行：</strong>中国工商银行XX支行</p>
+                            <p style="text-align: left; margin-bottom: 5px;"><strong>账户名：</strong>XX市流浪猫狗救援中心</p>
+                            <p style="text-align: left; margin-bottom: 20px;"><strong>账号：</strong>6222 **** **** 1234</p>
+                            <button class="btn btn-primary btn-block" onclick="alert('感谢您的爱心捐赠！')">确认捐赠</button>
+                        </div>
+                    </div>
+                    <div class="front-section" style="margin-top: 60px;">
+                        <div class="front-section-title left">
+                            <h3>物资捐赠</h3>
+                            <p>我们也接受猫粮、狗粮、宠物用品、药品等物资捐赠</p>
+                        </div>
+                        <div class="about-content">
+                            <h4>捐赠物资需求</h4>
+                            <p>1. 主食类：全价猫粮、全价狗粮（优先成犬/成猫粮，幼猫/幼犬粮）</p>
+                            <p>2. 用品类：猫砂、宠物尿垫、猫窝、狗窝、牵引绳、食盆、水盆等</p>
+                            <p>3. 药品类：宠物驱虫药、感冒药、消炎药、消毒用品、外伤处理药品等</p>
+                            <p>4. 其他：宠物玩具、毛毯、保暖用品、清洁用品等</p>
+                            <h4 style="margin-top: 30px;">物资捐赠地址</h4>
+                            <p><strong>收件地址：</strong>XX市XX区XX路123号流浪猫狗救援中心</p>
+                            <p><strong>收件人：</strong>救助站志愿者</p>
+                            <p><strong>联系电话：</strong>400-123-4567</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 关于我们页面 -->
+            <div id="frontAbout" class="front-page">
+                <section class="front-section">
+                    <div class="front-section-title">
+                        <h2>关于我们</h2>
+                        <p>用爱守护每一个流浪的生命</p>
+                    </div>
+                    <div class="about-content">
+                        <h3>机构介绍</h3>
+                        <p>流浪猫狗救援中心成立于2025年，是一家非营利性的公益救助机构，专注于流浪猫狗的救助、医疗、康复、领养和科普工作。我们的核心宗旨是「尊重生命，善待动物」，致力于为每一个流浪的小生命寻找温暖的归宿，同时推动人与动物和谐共处的社会理念。</p>
+                        <p>自成立以来，我们已经救助了超过200只流浪猫狗，为其中150多只找到了永久的家。我们拥有固定的救助场地、专业的兽医合作团队和近百名志愿者，形成了「救助-医疗-康复-领养-回访」的完整救助体系。</p>
+                        
+                        <div class="about-stats">
+                            <div class="about-stat-item">
+                                <h4>200+</h4>
+                                <p>救助动物</p>
+                            </div>
+                            <div class="about-stat-item">
+                                <h4>150+</h4>
+                                <p>成功领养</p>
+                            </div>
+                            <div class="about-stat-item">
+                                <h4>100+</h4>
+                                <p>志愿者团队</p>
+                            </div>
+                            <div class="about-stat-item">
+                                <h4>5000+</h4>
+                                <p>爱心人士支持</p>
+                            </div>
+                        </div>
+
+                        <h3>我们的使命</h3>
+                        <p>1. 救助流浪猫狗，为它们提供医疗救治、食物和庇护所，帮助它们恢复健康；</p>
+                        <p>2. 推广「以领养代替购买」的理念，为救助的动物寻找合适、负责任的永久家庭；</p>
+                        <p>3. 开展动物保护科普宣传，提升公众对流浪动物问题的关注，倡导文明养宠；</p>
+                        <p>4. 推动流浪动物绝育工作，从源头减少流浪动物的数量。</p>
+
+                        <h3 style="margin-top: 30px;">联系我们</h3>
+                        <p><strong>联系电话：</strong>400-123-4567</p>
+                        <p><strong>电子邮箱：</strong>admin@rescue.org</p>
+                        <p><strong>办公地址：</strong>XX市XX区XX路123号流浪猫狗救援中心</p>
+                        <p><strong>开放时间：</strong>周一至周日 09:00-18:00</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- 前台页脚 -->
+        <footer class="front-footer">
+            <div class="front-footer-container">
+                <div class="front-footer-col">
+                    <h3>关于我们</h3>
+                    <p>流浪猫狗救援中心成立于2025年，是一家非营利性的公益救助机构，致力于流浪动物的救助、领养与科普工作。</p>
+                </div>
+                <div class="front-footer-col">
+                    <h3>快速导航</h3>
+                    <a onclick="switchFrontPage('adoption')">领养指南</a>
+                    <a onclick="switchFrontPage('donation')">捐赠方式</a>
+                    <a onclick="switchFrontPage('story')">救助故事</a>
+                    <a onclick="switchFrontPage('about')">关于我们</a>
+                </div>
+                <div class="front-footer-col">
+                    <h3>参与我们</h3>
+                    <a onclick="openModal('volunteerModal')">志愿者招募</a>
+                    <a onclick="switchFrontPage('donation')">物资捐赠</a>
+                    <a onclick="switchFrontPage('adoption')">我要领养</a>
+                    <a onclick="alert('救助热线：400-123-4567')">紧急救助</a>
+                </div>
+                <div class="front-footer-col">
+                    <h3>联系我们</h3>
+                    <p>联系电话：400-123-4567</p>
+                    <p>邮箱：admin@rescue.org</p>
+                    <p>地址：XX市XX区XX路123号</p>
+                </div>
+            </div>
+            <div class="front-footer-bottom">
+                <p>© 2025 流浪猫狗救援中心 版权所有 | 后台管理系统 v1.0</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ========== 后台管理系统页面 ========== -->
+    <div id="adminPage">
+        <div class="admin-container">
+            <!-- 后台侧边栏 -->
+            <aside class="admin-sidebar" id="adminSidebar">
+                <div class="admin-sidebar-header">
+                    <div class="admin-avatar"><i class="fas fa-user-cog"></i></div>
+                    <h2>管理员</h2>
+                    <p>流浪猫狗救援中心</p>
+                </div>
+                <div class="admin-sidebar-menu">
+                    <div class="admin-menu-item active" data-module="dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span class="admin-menu-text">仪表板</span>
+                    </div>
+                    <div class="admin-menu-item" data-module="animal">
+                        <i class="fas fa-paw"></i>
+                        <span class="admin-menu-text">动物管理</span>
+                        <span class="admin-menu-badge">5</span>
+                    </div>
+                    <div class="admin-menu-item" data-module="adoption">
+                        <i class="fas fa-file-contract"></i>
+                        <span class="admin-menu-text">领养管理</span>
+                        <span class="admin-menu-badge">12</span>
+                    </div>
+                    <div class="admin-menu-item" data-module="users">
+                        <i class="fas fa-users"></i>
+                        <span class="admin-menu-text">用户管理</span>
+                    </div>
+                    <div class="admin-menu-item" data-module="news">
+                        <i class="fas fa-newspaper"></i>
+                        <span class="admin-menu-text">新闻公告</span>
+                    </div>
+                    <div class="admin-menu-item" data-module="donation">
+                        <i class="fas fa-hand-holding-heart"></i>
+                        <span class="admin-menu-text">捐赠管理</span>
+                    </div>
+                    <div class="admin-menu-item" data-module="volunteer">
+                        <i class="fas fa-user-friends"></i>
+                        <span class="admin-menu-text">志愿者管理</span>
+                    </div>
+                    <div class="admin-menu-item" data-module="settings">
+                        <i class="fas fa-cog"></i>
+                        <span class="admin-menu-text">系统设置</span>
+                    </div>
+                    <div class="admin-menu-item" onclick="switchPage('front')" style="margin-top: 20px;">
+                        <i class="fas fa-home"></i>
+                        <span class="admin-menu-text">返回前台</span>
+                    </div>
+                </div>
+                <div class="admin-sidebar-footer">
+                    <p>© 2025 流浪猫狗救援中心</p>
+                    <p>后台管理系统 v1.0</p>
+                </div>
+            </aside>
+
+            <!-- 后台主内容区 -->
+            <main class="admin-main-content">
+                <header class="admin-top-navbar">
+                    <div class="admin-top-nav-left">
+                        <div class="admin-search-box" id="adminTopSearchBox">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="搜索动物..." id="adminSearchInput">
+                        </div>
+                    </div>
+                    <div class="admin-top-nav-right">
+                        <div class="admin-notification" onclick="openModal('notificationModal')">
+                            <i class="fas fa-bell"></i>
+                            <span class="admin-notification-badge">3</span>
+                        </div>
+                        <div class="admin-user-dropdown" id="adminUserDropdown">
+                            <div class="admin-user-avatar">A</div>
+                            <div class="admin-user-name">管理员</div>
+                            <i class="fas fa-chevron-down"></i>
+                            <div class="admin-dropdown-menu">
+                                <div class="admin-dropdown-item"><i class="fas fa-user"></i><span>个人资料</span></div>
+                                <div class="admin-dropdown-item"><i class="fas fa-cog"></i><span>账户设置</span></div>
+                                <div class="admin-dropdown-divider"></div>
+                                <div class="admin-dropdown-item" onclick="switchPage('front')"><i class="fas fa-home"></i><span>返回前台</span></div>
+                                <div class="admin-dropdown-divider"></div>
+                                <div class="admin-dropdown-item" onclick="if(confirm('确定要退出登录吗？')) switchPage('front')"><i class="fas fa-sign-out-alt"></i><span>退出登录</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- 后台动态内容区 -->
+                <div class="admin-content-area" id="adminDynamicContent"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ========== 弹窗区域 ========== -->
+    <!-- 动物详情弹窗 -->
+    <div class="modal-overlay" id="animalDetailModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="animalDetailTitle">动物详情</h3>
+                <button class="modal-close" onclick="closeModal('animalDetailModal')">×</button>
+            </div>
+            <div class="modal-body" id="animalDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- 领养申请弹窗 -->
+    <div class="modal-overlay" id="adoptionApplyModal">
+        <div class="modal-box small">
+            <div class="modal-header">
+                <h3>领养申请</h3>
+                <button class="modal-close" onclick="closeModal('adoptionApplyModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="adoptionApplyForm">
+                    <div class="form-group">
+                        <label>您的姓名 <span class="required">*</span></label>
+                        <input type="text" required placeholder="请输入您的真实姓名">
+                    </div>
+                    <div class="form-group">
+                        <label>联系电话 <span class="required">*</span></label>
+                        <input type="tel" required placeholder="请输入您的手机号码">
+                    </div>
+                    <div class="form-group">
+                        <label>居住地址 <span class="required">*</span></label>
+                        <input type="text" required placeholder="请输入您的详细居住地址">
+                    </div>
+                    <div class="form-group">
+                        <label>住房类型 <span class="required">*</span></label>
+                        <select required>
+                            <option value="">请选择</option>
+                            <option value="自有住房">自有住房</option>
+                            <option value="租房">租房</option>
+                            <option value="宿舍">宿舍</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>养宠经验 <span class="required">*</span></label>
+                        <select required>
+                            <option value="">请选择</option>
+                            <option value="无经验">无养宠经验</option>
+                            <option value="有经验">有养宠经验</option>
+                            <option value="丰富经验">有丰富养宠经验</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>申请理由</label>
+                        <textarea rows="3" placeholder="请简单描述您想要领养它的理由"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('adoptionApplyModal')">取消</button>
+                        <button type="submit" class="btn btn-success">提交申请</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 故事详情弹窗 -->
+    <div class="modal-overlay" id="storyDetailModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="storyDetailTitle">救助故事</h3>
+                <button class="modal-close" onclick="closeModal('storyDetailModal')">×</button>
+            </div>
+            <div class="modal-body" id="storyDetailContent"></div>
+        </div>
+    </div>
+
+    <!-- 登录弹窗 -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-box small">
+            <div class="modal-header">
+                <h3>用户登录</h3>
+                <button class="modal-close" onclick="closeModal('loginModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>用户名/手机号 <span class="required">*</span></label>
+                        <input type="text" required placeholder="请输入用户名或手机号">
+                    </div>
+                    <div class="form-group">
+                        <label>密码 <span class="required">*</span></label>
+                        <input type="password" required placeholder="请输入密码">
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                        <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 14px;">
+                            <input type="checkbox"> 记住密码
+                        </label>
+                        <a style="font-size: 14px; color: #3b82f6; cursor: pointer;">忘记密码？</a>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('loginModal')">取消</button>
+                        <button type="submit" class="btn btn-primary btn-block">登录</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 注册弹窗 -->
+    <div class="modal-overlay" id="registerModal">
+        <div class="modal-box small">
+            <div class="modal-header">
+                <h3>用户注册</h3>
+                <button class="modal-close" onclick="closeModal('registerModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label>用户名 <span class="required">*</span></label>
+                        <input type="text" required placeholder="请设置用户名">
+                    </div>
+                    <div class="form-group">
+                        <label>手机号码 <span class="required">*</span></label>
+                        <input type="tel" required placeholder="请输入您的手机号码">
+                    </div>
+                    <div class="form-group">
+                        <label>登录密码 <span class="required">*</span></label>
+                        <input type="password" required placeholder="请设置6-16位登录密码">
+                    </div>
+                    <div class="form-group">
+                        <label>确认密码 <span class="required">*</span></label>
+                        <input type="password" required placeholder="请再次输入密码">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-size: 14px;">
+                            <input type="checkbox" required> 我已阅读并同意《用户协议》和《隐私政策》
+                        </label>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('registerModal')">取消</button>
+                        <button type="submit" class="btn btn-primary btn-block">注册</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 志愿者报名弹窗 -->
+    <div class="modal-overlay" id="volunteerModal">
+        <div class="modal-box small">
+            <div class="modal-header">
+                <h3>志愿者报名</h3>
+                <button class="modal-close" onclick="closeModal('volunteerModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="volunteerForm">
+                    <div class="form-group">
+                        <label>姓名 <span class="required">*</span></label>
+                        <input type="text" required placeholder="请输入您的真实姓名">
+                    </div>
+                    <div class="form-group">
+                        <label>联系电话 <span class="required">*</span></label>
+                        <input type="tel" required placeholder="请输入您的手机号码">
+                    </div>
+                    <div class="form-group">
+                        <label>可参与时间 <span class="required">*</span></label>
+                        <select required>
+                            <option value="">请选择</option>
+                            <option value="周末">周末</option>
+                            <option value="工作日">工作日</option>
+                            <option value="节假日">节假日</option>
+                            <option value="全天可参与">全天可参与</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>相关经验</label>
+                        <textarea rows="3" placeholder="请描述您的相关经验或特长"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('volunteerModal')">取消</button>
+                        <button type="submit" class="btn btn-success">提交报名</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知弹窗 -->
+    <div class="modal-overlay" id="notificationModal">
+        <div class="modal-box small">
+            <div class="modal-header">
+                <h3>系统通知</h3>
+                <button class="modal-close" onclick="closeModal('notificationModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="admin-activity-list">
+                    <div class="admin-activity-item">
+                        <div class="admin-activity-icon blue"><i class="fas fa-file-signature"></i></div>
+                        <div class="admin-activity-content">
+                            <div class="admin-activity-title">新领养申请</div>
+                            <p>用户 "陈小明" 提交了领养申请</p>
+                            <div class="admin-activity-time">10分钟前</div>
+                        </div>
+                    </div>
+                    <div class="admin-activity-item">
+                        <div class="admin-activity-icon green"><i class="fas fa-donate"></i></div>
+                        <div class="admin-activity-content">
+                            <div class="admin-activity-title">收到新捐赠</div>
+                            <p>收到用户 "王芳" 的 ¥500 爱心捐赠</p>
+                            <div class="admin-activity-time">1小时前</div>
+                        </div>
+                    </div>
+                    <div class="admin-activity-item">
+                        <div class="admin-activity-icon orange"><i class="fas fa-user-plus"></i></div>
+                        <div class="admin-activity-content">
+                            <div class="admin-activity-title">新志愿者报名</div>
+                            <p>收到新的志愿者报名申请</p>
+                            <div class="admin-activity-time">3小时前</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑动物弹窗 -->
+    <div class="modal-overlay" id="editAnimalModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>编辑   物信息</h3>
+                <button class="modal-close" onclick="closeModal('editAnimalModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="editAnimalForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>动物名称 <span class="required">*</span></label>
+                            <input type="text" id="edit_animalName" value="旺财">
+                        </div>
+                        <div class="form-group">
+                            <label>动物类型 <span class="required">*</span></label>
+                            <select id="edit_animalType">
+                                <option value="狗狗" selected>狗狗</option>
+                                <option value="猫咪">猫咪</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>品种</label>
+                            <input type="text" id="edit_breed" value="混种犬">
+                        </div>
+                        <div class="form-group">
+                            <label>年龄 <span class="required">*</span></label>
+                            <select id="edit_age">
+                                <option value="幼年">幼年（1岁以下）</option>
+                                <option value="青年">青年（1-3岁）</option>
+                                <option value="成年" selected>成年(3-7岁)</option>
+                                <option value="老年">老年（7岁以上）</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>性别 <span class="required">*</span></label>
+                            <select id="edit_gender">
+                                <option value="公" selected>公</option>
+                                <option value="母">母</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>体型</label>
+                            <select id="edit_size">
+                                <option value="小型">小型</option>
+                                <option value="中型" selected>中型</option>
+                                <option value="大型">大型</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>健康状况 <span class="required">*</span></label>
+                            <select id="edit_health">
+                                <option value="非常健康" selected>非常健康</option>
+                                <option value="良好">良好</option>
+                                <option value="一般">一般</option>
+                                <option value="需特殊照顾">需特殊照顾</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>领养状态 <span class="required">*</span></label>
+                            <select id="edit_status">
+                                <option value="待领养" selected>待领养</option>
+                                <option value="审核中">审核中</option>
+                                <option value="已领养">已领养</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>救助故事/描述 <span class="required">*</span></label>
+                        <textarea id="edit_story" rows="4">旺财是一只活泼可爱的狗狗，已绝育并接种疫苗，喜欢玩耍。</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>领养要求</label>
+                        <textarea id="edit_require" rows="3">需要定期运动，有养狗经验者优先。</textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('editAnimalModal')">取消</button>
+                        <button type="submit" class="btn btn-success">保存修改</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加动物弹窗 -->
+    <div class="modal-overlay" id="addAnimalModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>添加新动物</h3>
+                <button class="modal-close" onclick="closeModal('addAnimalModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="addAnimalForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>动物名称 <span class="required">*</span></label>
+                            <input type="text" required placeholder="请输入动物名称">
+                        </div>
+                        <div class="form-group">
+                            <label>动物类型 <span class="required">*</span></label>
+                            <select required>
+                                <option value="">请选择</option>
+                                <option value="狗狗">狗狗</option>
+                                <option value="猫咪">猫咪</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>品种</label>
+                            <input type="text" placeholder="请输入品种">
+                        </div>
+                        <div class="form-group">
+                            <label>年龄 <span class="required">*</span></label>
+                            <select required>
+                                <option value="">请选择</option>
+                                <option value="幼年">幼年（1岁以下）</option>
+                                <option value="青年">青年（1-3岁）</option>
+                                <option value="成年">成年(3-7岁)</option>
+                                <option value="老年">老年（7岁以上）</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>性别 <span class="required">*</span></label>
+                            <select required>
+                                <option value="">请选择</option>
+                                <option value="公">公</option>
+                                <option value="母">母</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>体型</label>
+                            <select>
+                                <option value="">请选择</option>
+                                <option value="小型">小型</option>
+                                <option value="中型">中型</option>
+                                <option value="大型">大型</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>健康状况 <span class="required">*</span></label>
+                            <select required>
+                                <option value="">请选择</option>
+                                <option value="非常健康">非常健康</option>
+                                <option value="良好">良好</option>
+                                <option value="一般">一般</option>
+                                <option value="需特殊照顾">需特殊照顾</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>领养状态 <span class="required">*</span></label>
+                            <select required>
+                                <option value="">请选择</option>
+                                <option value="待领养">待领养</option>
+                                <option value="审核中">审核中</option>
+                                <option value="已领养">已领养</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>救助故事/描述 <span class="required">*</span></label>
+                        <textarea rows="4" required placeholder="请输入救助故事/动物描述"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>领养要求</label>
+                        <textarea rows="3" placeholder="请输入领养要求"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('addAnimalModal')">取消</button>
+                        <button type="submit" class="btn btn-success">添加动物</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 领养申请审核弹窗 -->
+    <div class="modal-overlay" id="applyModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>审核领养申请 #1005</h3>
+                <button class="modal-close" onclick="closeModal('applyModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="info-cards">
+                    <div class="info-card">
+                        <h4><i class="fas fa-user"></i> 申请人信息</h4>
+                        <div class="info-row">
+                            <span class="label">姓名</span>
+                            <span class="value">陈小明</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">联系电话</span>
+                            <span class="value">13500135000</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">电子邮箱</span>
+                            <span class="value">chenxm@example.com</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">居住地址</span>
+                            <span class="value">XX市XX区XX路123号</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">住房类型</span>
+                            <span class="value">自有住房</span>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <h4><i class="fas fa-paw"></i> 动物信息</h4>
+                        <div class="info-row">
+                            <span class="label">名称</span>
+                            <span class="value">乐乐</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">类型</span>
+                            <span class="value">狗狗</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">年龄</span>
+                            <span class="value">约3岁</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">健康状况</span>
+                            <span class="value">良好</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">救助时间</span>
+                            <span class="value">2025-04-15</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="full-width-card">
+                    <h4><i class="fas fa-file-alt"></i> 申请详情</h4>
+                    <div class="info-row">
+                        <span class="label">申请时间</span>
+                        <span class="value">2025-10-11 11:30</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">家庭成员情况</span>
+                        <span class="value">夫妻二人，计划明年要孩子</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">养宠经验</span>
+                        <span class="value">曾养过狗，有5年养狗经验</span>
+                    </div>
+                    <div class="info-row" style="display: block; padding-top: 15px;">
+                        <span class="label" style="display: block; margin-bottom: 8px;">申请理由</span>
+                        <span class="value" style="display: block; line-height: 1.6;">我们家之前养的狗因为年老去世了，现在我们想再养一只。乐乐看起来很健康活泼，我们愿意给它一个永远的家。</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <h4 style="font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-check-circle"></i> 审核处理
+                    </h4>
+                    <label>审核结果 <span class="required">*</span></label>
+                    <select id="auditResult">
+                        <option value="">请选择审核结果</option>
+                        <option value="approved">通过</option>
+                        <option value="rejected">驳回</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('applyModal')">取消</button>
+                    <button type="button" class="btn btn-success" id="submitAuditBtn">提交审核</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户详情弹窗 -->
+    <div class="modal-overlay" id="userModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>用户详情</h3>
+                <button class="modal-close" onclick="closeModal('userModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="info-cards">
+                    <div class="info-card">
+                        <h4><i class="fas fa-id-card"></i> 基本信息</h4>
+                        <div class="info-row">
+                            <span class="label">用户ID</span>
+                            <span class="value">2</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">用户名</span>
+                            <span class="value">zhangsan</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">真实姓名</span>
+                            <span class="value">张三</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">用户角色</span>
+                            <span class="value">普通用户</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">账户状态</span>
+                            <span class="value status-active" style="border-radius: 4px; padding: 2px 8px;">活跃</span>
+                        </div>
+                    </div>
+                    <div class="info-card">
+                        <h4><i class="fas fa-phone"></i> 联系信息</h4>
+                        <div class="info-row">
+                            <span class="label">手机号码</span>
+                            <span class="value">13800138000</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">电子邮箱</span>
+                            <span class="value">zhangsan@example.com</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">居住地址</span>
+                            <span class="value">XX市XX区XX路456号</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="full-width-card">
+                    <h4><i class="fas fa-user-clock"></i> 账户信息</h4>
+                    <div class="info-row">
+                        <span class="label">注册时间</span>
+                        <span class="value">2025-10-15 14:30</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">最后登录</span>
+                        <span class="value">2025-10-20 08:45</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">登录次数</span>
+                        <span class="value">28</span>
+                    </div>
+                </div>
+                <div class="full-width-card">
+                    <h4><i class="fas fa-chart-line"></i> 活动信息</h4>
+                    <div class="info-row">
+                        <span class="label">领养申请</span>
+                        <span class="value">5</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">通过申请</span>
+                        <span class="value">3</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">志愿者活动</span>
+                        <span class="value">2</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">捐赠次数</span>
+                        <span class="value">3</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('userModal')">关闭</button>
+                    <button type="button" class="btn btn-success">编辑用户</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // 模拟数据
+    const animalList = [
+        { id: 101, name: "小白", breed: "中华田园猫", type: "猫咪", age: "青年", gender: "母", health: "良好", status: "待领养", time: "2025-10-15", avatar: "https://images.unsplash.com/photo-1574158622682-e40e69881006?w=500&h=300&fit=crop", story: "小白被主人遗弃在小区门口，在原地等了整整3天。被我们救助时，它不吃不喝，情绪非常低落。经过志愿者的耐心陪伴，它慢慢恢复了活力。现在的它，是一只粘人可爱的小猫咪，性格温顺，喜欢被人抚摸，会用小脑袋蹭你的手，会主动贴贴撒娇。已完成绝育、驱虫和全部疫苗接种，身体健康，无任何疾病。", require: "需要有稳定的住所和收入，封窗封阳台，科学喂养，不离不弃，接受定期回访。" },
+        { id: 102, name: "旺财", breed: "混种犬", type: "狗狗", age: "成年", gender: "公", health: "非常健康", status: "待领养", time: "2025-10-14", avatar: "https://images.unsplash.com/photo-1552053831-71594a27632d?w=500&h=300&fit=crop", story: "旺财是我们在寒冬的街头发现的，当时它蜷缩在垃圾桶旁，浑身是伤，对人类充满了恐惧。经过我们3个月的治疗和照顾，它慢慢打开了心扉，变得活泼亲人。它性格开朗，对人非常友好，喜欢和人玩耍，会简单的指令，不拆家，不乱叫，非常懂事。已完成绝育、驱虫和全部疫苗接种，身体健康。", require: "需要有稳定的住所，有养狗经验，每天有时间带它出门散步，科学喂养，不离不弃，接受定期回访。" },
+        { id: 103, name: "小花", breed: "三花猫", type: "猫咪", age: "幼年", gender: "母", health: "良好", status: "审核中", time: "2025-10-13", avatar: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=500&h=300&fit=crop", story: "小花是在公园的草丛里被发现的，当时才1个月大，猫妈妈不见了，它孤零零的在雨中发抖。被我们救助后，在志愿者的照顾下健康长大。它是一只非常活泼好动的小猫咪，好奇心强，喜欢玩逗猫棒，会自己用猫砂，非常聪明。已完成驱虫和第一针疫苗，身体健康。", require: "需要有养猫经验，有耐心照顾幼猫，封窗封阳台，科学喂养，不离  弃，接受定期回访。" },
+        { id: 104, name: "小黑", breed: "黑猫", type: "猫咪", age: "青年", gender: "公", health: "一般", status: "已领养", time: "2025-10-12", avatar: "https://images.unsplash.com/photo-1529778873920-4da4926a72c0?w=500&h=300&fit=crop", story: "小黑是被人装在纸箱里扔在救助站门口的，当时它患有猫瘟，经过我们一个多月的全力救治，终于康复了。它性格比较慢热，熟悉之后会非常粘人，喜欢趴在人的身边睡觉，非常安静，不吵不闹。已完成绝育、驱虫和全部疫苗接种，身体健康。", require: "需要有耐心，能接受慢热的猫咪，封窗封阳台，科学喂养，不离不弃，接受定期回访。" },
+        { id: 105, name: "乐乐", breed: "金毛寻回犬", type: "狗狗", age: "成年", gender: "母", health: "非常健康", status: "待领养", time: "2025-10-11", avatar: "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=500&h=300&fit=crop", story: "乐乐是从非法繁殖场救助出来的，它的一生都被关在狭小的笼子里，从未感受过自由和爱。刚到救助站时，它非常胆小，不敢与人接触。经过一年的康复和训练，它现在已经变成了一只开朗温顺的狗狗，学会了撒娇和玩耍，对人非常   好，性格稳定，不拆家，不护食。已完成绝育、驱虫和全部疫苗接种，身体健康。", require: "需要有稳定的住所和收入，有养狗经验，有足够的时间陪伴它，有耐心包容它，科学喂养，不离不弃，接受定期回访。" }
+    ];
+    const applyList = [
+        { id: '#1001', applicant: '张三', animal: '小白', time: '2025-10-15 14:30', status: 'pending' },
+        { id: '#1002', applicant: '李四', animal: '旺财', time: '2025-10-14 10:15', status: 'pending' },
+        { id: '#1003', applicant: '王五', animal: '小花', time: '2025-10-13 16:45', status: 'pending' },
+        { id: '#1004', applicant: '赵六', animal: '小黑', time: '2025-10-12 09:20', status: 'pending' },
+        { id: '#1005', applicant: '陈小明', animal: '乐乐', time: '2025-10-11 11:30', status: 'pending' }
+    ];
+    const userList = [
+        { id: 1, username: 'admin', realname: '系统管理员', role: '管理员', status: '活跃' },
+        { id: 2, username: 'zhangsan', realname: '张三', role: '普通用户', status: '活跃' },
+        { id: 3, username: 'lisi', realname: '李四', role: '普通用户', status: '活跃' },
+        { id: 4, username: 'wangwu', realname: '王五', role: '志愿者', status: '禁用' },
+        { id: 5, username: 'zhaoliu', realname: '赵六', role: '普通用户', status: '活跃' },
+    ];
+    const storyList = {
+        "旺财的故事": "旺财是我们在寒冬的街头发现的，当时它蜷缩在垃圾桶旁，浑身是伤，对人类充满了恐惧。我们把它带回救助站时，它浑身发抖，不吃不喝，对所有靠近的人都充满了敌意。\n\n经过兽医的检查，它身上有多处外伤，还有严重的营养不良，我们立刻为它进行了治疗和护理。刚开始的一个月，它一直躲在笼子的角落，不让任何人靠近，志愿者们每天都会耐心地给它喂食、换水，轻声和它说话，慢慢让它放下戒备。\n\n3个月后，它终于慢慢打开了心扉，开始主动靠近人，会摇着尾巴迎接志愿者，会撒娇求摸摸。它变得活泼开朗，喜欢和人玩耍，会简单的指令，非常懂事。\n\n现在的旺财，已经完全康复了，身体健康，性格开朗，正在等待一个能爱它、照顾它一辈子的主人。",
+        "小白的故事": "小白被主人遗弃在小区门口，有居民看到它在原地等了整整3天，   管刮风下雨，它都守在那里，等着主人回来接它。直到第3天晚上，下起了大雨，它浑身湿透，冻得瑟瑟发抖，  民联系了我们，我们才把它带回了救助站。\n\n刚到救助站的小白，不吃不喝，情绪非常低落，总是缩在角落里，眼神里充满了无助和悲伤。志愿者们每天都会陪着它，给它准备好吃的，和它说话，慢慢安抚它的情绪。\n\n半个月后，它终于慢慢恢复了活力，开始吃东西，和其他猫咪玩耍，也愿意让人抚摸了。现在的它，是一只粘人可爱的小猫咪，性格温顺，喜欢被人抚摸，会用小脑袋蹭你的手，会主动贴贴撒娇。\n\n它已经完成了绝育、驱虫和全部疫苗接种，身体健康，无任何疾病，正在等待一个永远的家，一个不会再抛弃它的主人。",
+        "乐乐的故事": "乐乐是从非法繁殖场救助出来的，我们联合执法部门查处了这个非法繁殖场，解救了包括乐乐在内的20多只狗狗。它们一辈子都被关在狭小、肮脏的笼子里，从未感受   阳光和自由，只是被当作生育工具。\n\n刚到救助站的乐乐，非常胆小，不敢与人接触，只要有人靠近，它就会缩在角落发抖，不敢吃东西，不敢喝水，甚至不敢走路。它的身体状况也很差，有严重的营养不良，还有多种妇科疾病。\n\n我们立刻为它进行了全面的检查和治疗，志愿者们每天都会耐心地陪着它，给它喂食，和它说话，带它慢慢适应外面的世界。我们花了整整一年的时间，才让它慢慢放下戒备，学会了信任人类。\n\n现在的乐乐，已经完全康复了，变成了一只开朗温顺的狗狗，学会了撒娇和玩耍，对人非常友好，性格稳定，不拆家，不护食。它终于感受到了自由和爱，正在等待一个能包容它、照顾它一辈子的家。"
+    };
+
+    // 全局变量
+    const frontPage = document.getElementById('frontPage');
+    const adminPage = document.getElementById('adminPage');
+    const adminContentDiv = document.getElementById('adminDynamicContent');
+    let currentAdminModule = 'dashboard';
+    let currentAdminTab = 'pending';
+    let currentFrontPage = 'home';
+
+    // 前台/后台页面切换
+    function switchPage(page) {
+        if (page === 'front') {
+            frontPage.style.display = 'block';
+            adminPage.style.display = 'none';
+            document.body.style.backgroundColor = '#fafafa';
+        } else if (page === 'admin') {
+            frontPage.style.display = 'none';
+            adminPage.style.display = 'block';
+            document.body.style.backgroundColor = '#f5f7fa';
+            loadAdminModule('dashboard');
+        }
+    }
+
+    // 前台子页面切换
+    function switchFrontPage(page) {
+        currentFrontPage = page;
+        document.querySelectorAll('.front-nav-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        document.querySelector(`.front-nav-item[data-page="${page}"]`)?.classList.add('active');
+        
+        document.querySelectorAll('.front-page').forEach(item => {
+            item.classList.remove('active');
+        });
+        document.getElementById(`front${page.charAt(0).toUpperCase() + page.slice(1)}`).classList.add('active');
+    }
+
+    // 弹窗控制
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('show');
+        document.body.style.overflow = 'auto';
+    }
+
+    // 动物详情弹窗
+    function openAnimalDetail(id) {
+        const animal = animalList.find(item => item.id === id);
+        if (!animal) return;
+        
+        document.getElementById('animalDetailTitle').innerText = `${animal.name}的详情`;
+        document.getElementById('animalDetailContent').innerHTML = `
+            <div style="display: flex; gap: 30px; margin-bottom: 30px; flex-wrap: wrap;">
+                <img src="${animal.avatar}" alt="${animal.name}" style="width: 200px; height: 200px; border-radius: 12px; object-fit: cover;">
+                <div style="flex: 1; min-width: 300px;">
+                    <h2 style="margin-bottom: 15px; color: #1e293b;">${animal.name}</h2>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                        <div class="info-row" style="border-bottom: none; padding: 5px 0;">
+                            <span class="label">品种：</span>
+                            <span class="value">${animal.breed}</span>
+                        </div>
+                        <div class="info-row" style="border-bottom: none; padding: 5px 0;">
+                            <span class="label">类型：</span>
+                            <span class="value">${animal.type}</span>
+                        </div>
+                        <div class="info-row" style="border-bottom: none; padding: 5px 0;">
+                            <span class="label">年龄：</span>
+                            <span class="value">${animal.age}</span>
+                        </div>
+                        <div class="info-row" style="border-bottom: none; padding: 5px 0;">
+                            <span class="label">性别：</span>
+                            <span class="value">${animal.gender}</span>
+                        </div>
+                        <div class="info-row" style="border-bottom: none; padding: 5px 0;">
+                            <span class="label">健康状况：</span>
+                            <span class="value">${animal.health}</span>
+                        </div>
+                        <div class="info-row" style="border-bottom: none; padding: 5px 0;">
+                            <span class="label">领养状态：</span>
+                            <span class="value"><span class="status-badge status-${animal.status === '待领养' ? 'available' : animal.status === '审核中' ? 'pending' : 'adopted'}">${animal.status}</span></span>
+                        </div>
+                        <div class="info-row" style="border-bottom: none; padding: 5px 0;">
+                            <span class="label">救助时间：</span>
+                            <span class="value">${animal.time}</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="closeModal('animalDetailModal'); openAdoptionApply(${animal.id})" ${animal.status !== '待领养' ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+                        <i class="fas fa-heart"></i> 申请领养
+                    </button>
+                </div>
+            </div>
+            <div class="full-width-card">
+                <h4><i class="fas fa-book"></i> 救助故事</h4>
+                <p style="line-height: 1.8; color: #475569; white-space: pre-line;">${animal.story}</p>
+            </div>
+            <div class="full-width-card">
+                <h4><i class="fas fa-list"></i> 领养要求</h4>
+                <p style="line-height: 1.8; color: #475569;">${animal.require}</p>
+            </div>
+        `;
+        openModal('animalDetailModal');
+    }
+
+    // 领养申请弹窗
+    function openAdoptionApply(id) {
+        const animal = animalList.find(item => item.id === id);
+        if (!animal) return;
+        document.querySelector('#adoptionApplyModal .modal-header h3').innerText = `领养申请 - ${animal.name}`;
+        openModal('adoptionApplyModal');
+    }
+
+    // 救助故事详情弹窗
+    function openStoryDetail(title) {
+        const content = storyList[title];
+        if (!content) return;
+        document.getElementById('storyDetailTitle').innerText = title;
+        document.getElementById('storyDetailContent').innerHTML = `
+            <p style="line-height: 1.8; color: #475569; white-space: pre-line; margin-bottom: 20px;">${content}</p>
+            <div style="text-align: right;">
+                <button class="btn btn-outline" onclick="closeModal('storyDetailModal')">关闭</button>
+            </div>
+        `;
+        openModal('storyDetailModal');
+    }
+
+    // 渲染领养列表（在页面加载或筛选时使用）
+    function renderAdoptionList(items) {
+        const container = document.getElementById('adoptionList');
+        if (!container) return;
+        container.innerHTML = items.map(animal => `
+            <div class="front-card" data-animal-id="${animal.id}">
+                <img src="${animal.avatar}" class="front-card-img" alt="${animal.name}" onclick="openAnimalDetail(${animal.id})">
+                <div class="front-card-content">
+                    <span class="front-card-tag status-${animal.status === '待领养' ? 'available' : animal.status === '审核中' ? 'pending' : 'adopted'}">${animal.status}</span>
+                    <h3 onclick="openAnimalDetail(${animal.id})">${animal.name}</h3>
+                    <p>${animal.breed} | ${animal.age} | ${animal.gender}</p>
+                    <button class="btn btn-outline btn-sm" onclick="openAnimalDetail(${animal.id})">查看详情</button>
+                    <button class="btn btn-primary btn-sm" style="margin-left: 8px;" onclick="openAdoptionApply(${animal.id})" ${animal.status !== '待领养' ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>申请领养</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // 领养中心筛选
+    function filterAdoptionList() {
+        const type = document.getElementById('adoptionTypeFilter').value;
+        const status = document.getElementById('adoptionStatusFilter').value;
+        let filteredList = animalList;
+        
+        if (type !== 'all') {
+            filteredList = filteredList.filter(item => item.type === type);
+        }
+        if (status !== 'all') {
+            filteredList = filteredList.filter(item => item.status === status);
+        }
+        
+        renderAdoptionList(filteredList);
+        // alert('筛选完成！');  // 已移除，避免页面加载时弹窗
+    }
+    function resetAdoptionFilter() {
+        document.getElementById('adoptionTypeFilter').value = 'all';
+        document.getElementById('adoptionStatusFilter').value = 'all';
+        filterAdoptionList();
+    }
+
+    // 按钮事件处理
+    function handleApprove(e) {
+        const row = e.target.closest('tr');
+        const id = row ? row.cells[1].innerText : '未知';
+        if (confirm(`确定要通过申请 ${id} 吗？`)) {
+            alert(`申请 ${id} 已通过！`);
+            const statusCell = row.cells[5];
+            statusCell.innerHTML = '<span class="status-badge status-approved">已通过</span>';
+            e.target.closest('.admin-action-buttons').innerHTML = '<span style="color:#166534; font-weight:500;">已处理</span>';
+        }
+    }
+    function handleReject(e) {
+        const row = e.target.closest('tr');
+        const id = row ? row.cells[1].innerText : '未知';
+        if (confirm(`确定要拒绝申请 ${id} 吗？`)) {
+            alert(`申请 ${id} 已拒绝！`);
+            const statusCell = row.cells[5];
+            statusCell.innerHTML = '<span class="status-badge status-rejected">已拒绝</span>';
+            e.target.closest('.admin-action-buttons').innerHTML = '<span style="color:#991b1b; font-weight:500;">已处理</span>';
+        }
+    }
+    function handleAnimalDelete(e) {
+        const row = e.target.closest('tr');
+        const animalName = row ? row.querySelector('.admin-animal-name-wrap p').innerText : '该动物';
+        if (confirm(`确定要删除 ${animalName} 的信息吗？此操作不可恢复！`)) {
+            alert(`${animalName} 的信息已删除！`);
+            row.remove();
+            const countText = document.querySelector('.admin-table-title p');
+            if (countText) {
+                const currentCount = document.querySelectorAll('.admin-table tbody tr').length;
+                countText.innerText = `共 ${currentCount} 只动物`;
+            }
+        }
+    }
+    function handleUserStatusChange(e) {
+        const row = e.target.closest('tr');
+        const userName = row ? row.querySelector('.admin-animal-name-wrap p').innerText : '该用户';
+        const isActive = e.target.innerText.includes('禁用');
+        if (confirm(`确定要${isActive ? '禁用' : '启用'}用户 ${userName} 吗？`)) {
+            alert(`用户 ${userName} 已${isActive ? '禁用' : '启用'}！`);
+            const statusCell = row.cells[3];
+            statusCell.innerHTML = `<span class="status-badge status-${isActive ? 'rejected' : 'approved'}">${isActive ? '禁用' : '活跃'}</span>`;
+            e.target.innerHTML = `<i class="fas fa-${isActive ? 'check' : 'ban'}"></i> ${isActive ? '启用' : '禁用'}`;
+            e.target.classList.remove(`btn-${isActive ? 'warning' : 'success'}`);
+            e.target.classList.add(`btn-${isActive ? 'success' : 'warning'}`);
+        }
+    }
+
+    // 后台页面渲染函数
+    function renderAdminDashboard() {
+        document.getElementById('adminTopSearchBox').querySelector('input').placeholder = '搜索动物...';
+        return `
+            <div class="admin-page-header">
+                <div class="admin-page-title"><h1>管理仪表板</h1><p>欢迎回来，管理员！以下是系统概览</p></div>
+                <div class="admin-page-actions"><button class="btn btn-success" onclick="loadAdminModule('animal')"><i class="fas fa-plus"></i> 添加新动物</button></div>
+            </div>
+            <div class="admin-dashboard-cards">
+                <div class="admin-dashboard-card"><div class="admin-card-icon blue"><i class="fas fa-paw"></i></div><div class="admin-card-content"><h3>42</h3><p>待领养动物</p></div></div>
+                <div class="admin-dashboard-card"><div class="admin-card-icon green"><i class="fas fa-file-contract"></i></div><div class="admin-card-content"><h3>18</h3><p>待审核申请</p></div></div>
+                <div class="admin-dashboard-card"><div class="admin-card-icon orange"><i class="fas fa-users"></i></div><div class="admin-card-content"><h3>156</h3><p>注册用户</p></div></div>
+                <div class="admin-dashboard-card"><div class="admin-card-icon red"><i class="fas fa-hand-holding-usd"></i></div><div class="admin-card-content"><h3>¥12,580</h3><p>本月捐赠总额</p></div></div>
+            </div>
+            <div class="admin-data-table-container">
+                <div class="admin-table-header"><div class="admin-table-title"><h3>待审核领养申请</h3></div><div class="admin-table-actions"><button class="btn btn-outline" onclick="alert('数据导出成功！')">导出数据</button><button class="btn" onclick="loadAdminModule('adoption')">查看全部</button></div></div>
+                <table class="admin-table"><thead><tr><th>申请ID</th><th>申请人</th><th>动物名称</th><th>申请时间</th><th>状态</th><th>   作</th></tr></thead><tbody>
+                    ${applyList.map(app => `
+                        <tr data-id="${app.id}">
+                            <td>${app.id}</td><td>${app.applicant}</td><td>${app.animal}</td><td>${app.time}</td>
+                            <td><span class="status-badge status-pending">待审核</span></td>
+                            <td><div class="admin-action-buttons"><button class="btn btn-success btn-sm approve-btn">通过</button><button class="btn btn-danger btn-sm reject-btn">拒绝</button><button class="btn btn-outline btn-sm view-btn" onclick="openModal('applyModal')">查看</button></div></td>
+                        </tr>
+                    `).join('')}
+                </tbody></table>
+            </div>
+            <div class="admin-charts-container">
+                <div class="admin-chart-box"><div class="admin-chart-title">领养申请统计 (最近30天)</div><div class="admin-chart-placeholder"><i class="fas fa-chart-bar"></i><span> 领养申请统计图表</span></div></div>
+                <div class="admin-chart-box"><div class="admin-chart-title">动物类型分布</div><div class="admin-chart-placeholder"><i class="fas fa-chart-pie"></i><span> 动物类型分布图表</span></div></div>
+            </div>
+            <div class="admin-activity-container">
+                <div class="admin-table-header"><div class="admin-table-title"><h3>最近活动</h3></div><div class="admin-table-actions"><button class="btn btn-outline">查看更多</button></div></div>
+                <div class="admin-activity-list">
+                    <div class="admin-activity-item"><div class="admin-activity-icon blue"><i class="fas fa-user-plus"></i></div><div class="admin-activity-content"><div class="admin-activity-title">新用户注册</div><p>用户 "陈小明"    册了账户</p><div class="admin-activity-time">10分钟前</div></div></div>
+                    <div class="admin-activity-item"><div class="admin-activity-icon green"><i class="fas fa-file-signature"></i></div><div class="admin-activity-content"><div class="admin-activity-title">新领养申请</div><p>用户 "李芳" 申请领养动物 "小白"</p><div class="admin-activity-time">1小时前</div></div></div>
+                    <div class="admin-activity-item"><div class="admin-activity-icon orange"><i class="fas fa-paw"></i></div><div class="admin-activity-content"><div class="admin-activity-title">新动物添加</div><p>管理员添加了新动物 "乐乐"</p><div class="admin-activity-time">3小时前</div></div></div>
+                    <div class="admin-activity-item"><div class="admin-activity-icon blue"><i class="fas fa-check-circle"></i></div><div class="admin-activity-content"><div class="admin-activity-title">申请审核通过</div><p>用户 "张伟" 的领养申请已通过</p><div class="admin-activity-time">5小时前</div></div></div>
+                    <div class="admin-activity-item"><div class="admin-activity-icon green"><i class="fas fa-donate"></i></div><div class="admin-activity-content"><div class="admin-activity-title">收到捐赠</div><p>收到用户 "王芳" 的 ¥500 捐赠</p><div class="admin-activity-time">昨天 14:30</div></div></div>
+                </div>
+            </div>
+        `;
+    }
+    function renderAdminAnimal() {
+        document.getElementById('adminTopSearchBox').querySelector('input').placeholder = '搜索动物...';
+        return `
+            <div class="admin-page-header admin-page-header-with-btn">
+                <div class="admin-page-title">
+                    <h1>动物信息管理</h1>
+                    <p>管理所有待领养动物的信息，包括添加、编辑、删除和状态管理</p>
+                </div>
+                <button class="btn btn-success" id="addAnimalBtn" onclick="openModal('addAnimalModal')"><i class="fas fa-plus"></i> 添加新动物</button>
+            </div>
+            <div class="admin-filter-bar">
+                <div class="admin-filter-group">
+                    <label>动物类型</label>
+                    <select>
+                        <option>全部类型</option>
+                        <option>猫咪</option>
+                        <option>狗狗</option>
+                    </select>
+                </div>
+                <div class="admin-filter-group">
+                    <label>领养状态</label>
+                    <select>
+                        <option>全部状态</option>
+                        <option>待领养</option>
+                        <option>审核中</option>
+                        <option>   领养</option>
+                    </select>
+                </div>
+                <div class="admin-filter-actions">
+                    <button class="btn btn-outline" onclick="alert('数据导出成功！')"><i class="fas fa-download"></i> 导出数据</button>
+                    <button class="btn" onclick="alert('筛选完成！')"><i class="fas fa-filter"></i> 筛选</button>
+                    <button class="btn btn-outline" onclick="alert('已重置筛选条件！')"><i class="fas fa-redo"></i> 重置</button>
+                </div>
+                <div class="admin-filter-group">
+                    <label>添加时间</label>
+                    <select>
+                        <option>全部时间</option>
+                        <option>近7天</option>
+                        <option>近30天</option>
+                        <option>近3个月</option>
+                    </select>
+                </div>
+            </div>
+            <div class="admin-data-table-container">
+                <div class="admin-table-header">
+                    <div class="admin-table-title">
+                        <h3>动物信息列表</h3>
+                        <p>共 ${animalList.length} 只动物</p>
+                    </div>
+                    <div class="admin-table-actions">
+                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 14px;">
+                            <input type="checkbox" id="selectAll"> 全选
+                        </label>
+                        <button class="btn btn-outline btn-sm" onclick="if(confirm('确定要批量删除选中的动物吗？')) alert('批量删除成功！')"><i class="fas fa-trash"></i> 批量删除</button>
+                    </div>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>动物信息</th>
+                            <th>类型</th>
+                            <th>年龄/性别</th>
+                            <th>健康状况</th>
+                            <th>领养状态</th>
+                            <th>添加时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${animalList.map(animal => `
+                            <tr data-id="${animal.id}">
+                                <td><input type="checkbox" class="animal-checkbox"></td>
+                                <td>
+                                    <div class="admin-animal-info-cell">
+                                        <img src="${animal.avatar}" alt="${animal.name}" class="admin-animal-avatar">
+                                        <div class="admin-animal-name-wrap">
+                                            <p>${animal.name}</p>
+                                            <span>${animal.breed}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>${animal.type}</td>
+                                <td>${animal.age}<br><span style="font-size:12px; color:#64748b;">${animal.gender}</span></td>
+                                <td>${animal.health}</td>
+                                <td>
+                                    <span class="status-badge status-${animal.status === '待领养' ? 'available' : animal.status === '审核中' ? 'pending' : 'adopted'}">
+                                        ${animal.status}
+                                    </span>
+                                </td>
+                                <td>${animal.time}</td>
+                                <td>
+                                    <div class="admin-action-buttons">
+                                        <button class="btn btn-outline btn-sm edit-btn" onclick="openModal('editAnimalModal')"><i class="fas fa-edit"></i> 编辑</button>
+                                        <button class="btn btn-outline btn-sm view-btn" onclick="openAnimalDetail(${animal.id})"><i class="fas fa-eye"></i> 查看</button>
+                                        <button class="btn btn-danger btn-sm delete-btn"><i class="fas fa-trash"></i> 删除</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+    function renderAdminAdoption() {
+        document.getElementById('adminTopSearchBox').querySelector('input').placeholder = '搜索申请...';
+        return `
+            <div class="admin-page-header">
+                <div class="admin-page-title">
+                    <h1>领养申请审核</h1>
+                    <p>审核用户提交的领养申请，确保每只动物都能找到合适的家</p>
+                </div>
+            </div>
+            <div class="admin-filter-bar">
+                <div class="admin-filter-group">
+                    <label>申请日期</label>
+                    <input type="date">
+                </div>
+                <div class="admin-filter-actions" style="grid-column: 3;">
+                    <button class="btn btn-outline" onclick="alert('数据导出成功！')"><i class="fas fa-download"></i> 导出数据</button>
+                    <button class="btn" onclick="alert('筛选完成！')"><i class="fas fa-filter"></i> 筛选</button>
+                    <button class="btn btn-outline" onclick="alert('已重置筛选条件！')"><i class="fas fa-redo"></i> 重置</button>
+                </div>
+            </div>
+            <div class="admin-tabs-nav">
+                <div class="admin-tab-item ${currentAdminTab === 'pending' ? 'active' : ''}" data-tab="pending">待审核</div>
+                <div class="admin-tab-item ${currentAdminTab === 'all' ? 'active' : ''}" data-tab="all">全部申请</div>
+            </div>
+            <div class="admin-data-table-container">
+                <div class="admin-table-header">
+                    <div class="admin-table-title">
+                        <h3>领养申请列表</h3>
+                    </div>
+                    <div class="admin-table-actions">
+                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 14px;">
+                            <input type="checkbox" id="selectAllApply"> 全选
+                        </label>
+                        <button class="btn btn-success btn-sm" onclick="if(confirm('确定要批量通过选中的申请吗？')) alert('批量通过成功！')"><i class="fas fa-check"></i> 批量通过</button>
+                        <button class="btn btn-danger btn-sm" onclick="if(confirm('确定要批量拒绝选中的申请吗？')) alert('批量拒绝成功！')"><i class="fas fa-times"></i> 批量拒绝</button>
+                    </div>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>申请ID</th>
+                            <th>申请人</th>
+                            <th>动物名称</th>
+                            <th>申请时间</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${applyList.map(app => `
+                            <tr data-id="${app.id}">
+                                <td><input type="checkbox" class="apply-checkbox"></td>
+                                <td>${app.id}</td>
+                                <td>${app.applicant}</td>
+                                <td>${app.animal}</td>
+                                <td>${app.time}</td>
+                                <td><span class="status-badge status-${app.status}">待审核</span></td>
+                                <td>
+                                    <div class="admin-action-buttons">
+                                        <button class="btn btn-outline btn-sm" onclick="openModal('applyModal')"><i class="fas fa-eye"></i> 查看</button>
+                                        <button class="btn btn-success btn-sm approve-btn"><i class="fas fa-check"></i> 通过</button>
+                                        <button class="btn btn-danger btn-sm reject-btn"><i class="fas fa-times"></i> 拒绝</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+    function renderAdminUsers() {
+        document.getElementById('adminTopSearchBox').querySelector('input').placeholder = '搜索用户...';
+        return `
+            <div class="admin-page-header">
+                <div class="admin-page-title">
+                    <h1>用户管理</h1>
+                    <p>管理系统所有注册用户，包括用户信息编辑、状态管理</p>
+                </div>
+            </div>
+            <div class="admin-filter-bar">
+                <div class="admin-filter-group">
+                    <label>用户角色</label>
+                    <select>
+                        <option>全部角色</option>
+                        <option>管理员</option>
+                        <option>普通用户</option>
+                        <option>志愿者</option>
+                    </select>
+                </div>
+                <div class="admin-filter-actions" style="grid-column: 3;">
+                    <button class="btn btn-outline" onclick="alert('数据导出成功！')"><i class="fas fa-download"></i> 导出数据</button>
+                    <button class="btn" onclick="alert('筛选完成！')"><i class="fas fa-filter"></i> 筛选</button>
+                    <button class="btn btn-outline" onclick="alert('已重置筛选条件！')"><i class="fas fa-redo"></i> 重置</button>
+                </div>
+            </div>
+            <div class="admin-data-table-container">
+                <div class="admin-table-header">
+                    <div class="admin-table-title">
+                        <h3>用户信息列表</h3>
+                        <p>共 ${userList.length} 位用户</p>
+                    </div>
+                    <div class="admin-table-actions">
+                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 14px;">
+                            <input type="checkbox" id="selectAllUser"> 全选
+                        </label>
+                        <button class="btn btn-warning btn-sm" onclick="if(confirm('确定要批量禁用选中的用户吗？')) alert('批量禁用成功！')"><i class="fas fa-ban"></i> 批量禁用</button>
+                        <button class="btn btn-success btn-sm" onclick="if(confirm('确定要批量启用选中的用户吗？')) alert('批量启用成功！')"><i class="fas fa-check"></i> 批量启用</button>
+                    </div>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>用户信息</th>
+                            <th>用户角色</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${userList.map(user => `
+                            <tr data-id="${user.id}">
+                                <td><input type="checkbox" class="user-checkbox"></td>
+                                <td>
+                                    <div class="admin-animal-name-wrap">
+                                        <p>${user.realname}</p>
+                                        <span>${user.username}</span>
+                                    </div>
+                                </td>
+                                <td>${user.role}</td>
+                                <td>
+                                    <span class="status-badge status-${user.status === '活跃' ? 'approved' : 'rejected'}">
+                                        ${user.status}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="admin-action-buttons">
+                                        <button class="btn btn-outline btn-sm" onclick="openModal('userModal')"><i class="fas fa-eye"></i> 查看</button>
+                                        <button class="btn btn-outline btn-sm"><i class="fas fa-edit"></i> 编辑</button>
+                                        <button class="btn btn-${user.status === '活跃' ? 'warning' : 'success'} btn-sm status-btn">
+                                            <i class="fas fa-${user.status === '活跃' ? 'ban' : 'check'}"></i> ${user.status === '活跃' ? '禁用' : '启用'}
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+    function renderAdminNews() {
+        document.getElementById('adminTopSearchBox').querySelector('input').placeholder = '搜索公告...';
+        return `
+            <div class="admin-page-header admin-page-header-with-btn">
+                <div class="admin-page-title">
+                    <h1>新闻公告管理</h1>
+                    <p>发布和管理网站的新闻、公告、救助故事</p>
+                </div>
+                <button class="btn btn-success" onclick="alert('跳转到发布公告页面')"><i class="fas fa-plus"></i> 发布新公告</button>
+            </div>
+            <div class="admin-data-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>标题</th>
+                            <th>发布时间</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>冬季领养活动即将开始</td>
+                            <td>2025-10-15</td>
+                            <td><span class="status-badge status-approved">已发布</span></td>
+                            <td>
+                                <div class="admin-action-buttons">
+                                    <button class="btn btn-outline btn-sm" onclick="alert('编辑公告')">编辑</button>
+                                    <button class="btn btn-danger btn-sm" onclick="if(confirm('确定要删除该公告吗？')) alert('删除成功！')">删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>成功故事：残疾狗狗"幸运"找到新家</td>
+                            <td>2025-10-10</td>
+                            <td><span class="status-badge status-approved">已发布</span></td>
+                            <td>
+                                <div class="admin-action-buttons">
+                                    <button class="btn btn-outline btn-sm" onclick="alert('编辑公告')">编辑</button>
+                                    <button class="btn btn-danger btn-sm" onclick="if(confirm('确定要删除该公告吗？')) alert('删除成功！')">删除</button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+    function renderAdminDonation() {
+        document.getElementById('adminTopSearchBox').querySelector('input').placeholder = '搜索捐赠记录...';
+        return `
+            <div class="admin-page-header">
+                <div class="admin-page-title">
+                    <h1>捐赠管理</h1>
+                    <p>查看和管理所有捐赠记录，导出捐赠报表</p>
+                </div>
+            </div>
+            <div class="admin-data-table-container">
+                <div class="admin-table-header">
+                    <div class="admin-table-title"><h3>捐赠记录列表</h3></div>
+                    <div class="admin-table-actions"><button class="btn btn-outline" onclick="alert('捐赠报表导出成功！')">导出报表</button></div>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>日期</th>
+                            <th>捐赠人</th>
+                            <th>金额</th>
+                            <th>支付方式</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025-10-20</td>
+                            <td>王芳</td>
+                            <td>¥500</td>
+                            <td>微信支付</td>
+                            <td><span class="status-badge status-approved">已完成</span></td>
+                            <td><button class="btn btn-outline btn-sm" onclick="alert('查看捐赠详情')">查看详情</button></td>
+                        </tr>
+                        <tr>
+                            <td>2025-10-18</td>
+                            <td>李华</td>
+                            <td>¥200</td>
+                            <td>支付宝</td>
+                            <td><span class="status-badge status-approved">已完成</span></td>
+                            <td><button class="btn btn-outline btn-sm" onclick="alert('查看捐赠详情')">查看详情</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+    function renderAdminVolunteer() {
+        document.getElementById('adminTopSearchBox').querySelector('input').placeholder = '搜索志愿者...';
+        return `
+            <div class="admin-page-header admin-page-header-with-btn">
+                <div class="admin-page-title">
+                    <h1>志愿者管理</h1>
+                    <p>管理志愿者报名、活动安排和服务记录</p>
+                </div>
+                <button class="btn btn-success" onclick="alert('跳转到招募志  者页面')"><i class="fas fa-plus"></i> 招募新志愿者</button>
+            </div>
+            <div class="admin-data-table-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>姓名</th>
+                            <th>联系电话</th>
+                            <th>报名时间</th>
+                            <th>活动次数</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>李四</td>
+                            <td>13900139000</td>
+                            <td>2025-09-01</td>
+                            <td>12次</td>
+                            <td><span class="status-badge status-approved">活跃</span></td>
+                            <td><button class="btn btn-outline btn-sm" onclick="alert('查看志愿者详情')">查看详情</button></td>
+                        </tr>
+                        <tr>
+                            <td>王芳</td>
+                            <td>13800138000</td>
+                            <td>2025-09-10</td>
+                            <td>8次</td>
+                            <td><span class="status-badge status-approved">活跃</span></td>
+                            <td><button class="btn btn-outline btn-sm" onclick="alert('查看志愿者详情')">查看详情</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+    function renderAdminSettings() {
+        document.getElementById('adminTopSearchBox').querySelector('input').placeholder = '搜索设置...';
+        return `
+            <div class="admin-page-header">
+                <div class="admin-page-title">
+                    <h1>系统设置</h1>
+                    <p>网站基本配置、安全与通知选项</p>
+                </div>
+            </div>
+            <div class="admin-data-table-container">
+                <form id="settingsForm">
+                    <div class="settings-group">
+                        <h4><i class="fas fa-globe"></i> 基础设置</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>网站名称</label>
+                                <input type="text" value="流浪猫狗救援中心">
+                            </div>
+                            <div class="form-group">
+                                <label>网站ICP备案号</label>
+                                <input type="text" value="京ICP备202500123号">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>网站关键词 (SEO)</label>
+                            <input type="text" value="流浪动物,领养,救助,志愿者">
+                        </div>
+                    </div>
+                    <div class="settings-group">
+                        <h4><i class="fas fa-phone"></i> 联系方式</h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>联系电话</label>
+                                <input type="text" value="400-123-4567">
+                            </div>
+                            <div class="form-group">
+                                <label>电子邮箱</label>
+                                <input type="text" value="admin@rescue.org">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>办公地址</label>
+                            <input type="text" value="XX市XX区XX路123号">
+                        </div>
+                    </div>
+                    <div style="text-align: right; margin-top: 20px;">
+                        <button type="submit" class="btn btn-success">保存全部设置</button>
+                    </div>
+                </form>
+            </div>
+        `;
+    }
+
+    // 后台模块加载
+    function loadAdminModule(module, tab = 'pending') {
+        currentAdminModule = module;
+        currentAdminTab = tab;
+        let html = '';
+
+        document.querySelectorAll('.admin-menu-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        document.querySelector(`.admin-menu-item[data-module="${module}"]`).classList.add('active');
+
+        switch (module) {
+            case 'dashboard': html = renderAdminDashboard(); break;
+            case 'animal': html = renderAdminAnimal(); break;
+            case 'adoption': html = renderAdminAdoption(); break;
+            case 'users': html = renderAdminUsers(); break;
+            case 'news': html = renderAdminNews(); break;
+            case 'donation': html = renderAdminDonation(); break;
+            case 'volunteer': html = renderAdminVolunteer(); break;
+            case 'settings': html = renderAdminSettings(); break;
+            default: html = renderAdminDashboard();
+        }
+
+        adminContentDiv.innerHTML = html;
+        bindAdminEvents();
+    }
+
+    // 后台事件绑定
+    function bindAdminEvents() {
+        // 标签页切换
+        document.querySelectorAll('.admin-tab-item').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabName = this.getAttribute('data-tab');
+                loadAdminModule(currentAdminModule, tabName);
+            });
+        });
+
+        // 全选复选框
+        const selectAll = document.getElementById('selectAll');
+        if (selectAll) {
+            selectAll.addEventListener('change', function() {
+                document.querySelectorAll('.animal-checkbox').forEach(checkbox => {
+                    checkbox.checked = this.checked;
+                });
+            });
+        }
+        const selectAllApply = document.getElementById('selectAllApply');
+        if (selectAllApply) {
+            selectAllApply.addEventListener('change', function() {
+                document.querySelectorAll('.apply-checkbox').forEach(checkbox => {
+                    checkbox.checked = this.checked;
+                });
+            });
+        }
+        const selectAllUser = document.getElementById('selectAllUser');
+        if (selectAllUser) {
+            selectAllUser.addEventListener('change', function() {
+                document.querySelectorAll('.user-checkbox').forEach(checkbox => {
+                    checkbox.checked = this.checked;
+                });
+            });
+        }
+
+        // 下拉菜单
+        const userDropdown = document.getElementById('adminUserDropdown');
+        const dropdownMenu = userDropdown?.querySelector('.admin-dropdown-menu');
+        if (userDropdown && dropdownMenu) {
+            userDropdown.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dropdownMenu.classList.toggle('show');
+            });
+            document.addEventListener('click', () => dropdownMenu.classList.remove('show'));
+        }
+
+        // 按钮事件绑定
+        document.querySelectorAll('.approve-btn').forEach(btn => {
+            btn.removeEventListener('click', handleApprove);
+            btn.addEventListener('click', handleApprove);
+        });
+        document.querySelectorAll('.reject-btn').forEach(btn => {
+            btn.removeEventListener('click', handleReject);
+            btn.addEventListener('click', handleReject);
+        });
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.removeEventListener('click', handleAnimalDelete);
+            btn.addEventListener('click', handleAnimalDelete);
+        });
+        document.querySelectorAll('.status-btn').forEach(btn => {
+            btn.removeEventListener('click', handleUserStatusChange);
+            btn.addEventListener('click', handleUserStatusChange);
+        });
+
+        // 表单提交事件
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('操作成功！');
+                closeModal(form.closest('.modal-overlay').id);
+            });
+        });
+
+        // 审核提交按钮
+        const submitAuditBtn = document.getElementById('submitAuditBtn');
+        if (submitAuditBtn) {
+            submitAuditBtn.addEventListener('click', function() {
+                const result = document.getElementById('auditResult').value;
+                if (!result) {
+                    alert('请选择审核结果！');
+                    return;
+                }
+                alert(`审核${result === 'approved' ? '通过' : '驳回'}成功！`);
+                closeModal('applyModal');
+            });
+        }
+
+        // 搜索功能
+        const adminSearchInput = document.getElementById('adminSearchInput');
+        if (adminSearchInput) {
+            adminSearchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    alert(`搜索内容：${this.value}`);
+                }
+            });
+        }
+    }
+
+    // 页面初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        // 后台菜单点  事件
+        document.querySelectorAll('.admin-menu-item').forEach(menu => {
+            menu.addEventListener('click', function() {
+                const module = this.getAttribute('data-module');
+                if (module) loadAdminModule(module);
+            });
+        });
+
+        // 前台表单提交事件
+        document.querySelectorAll('#frontPage form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('提交成功！我们会尽快与您联系。');
+                closeModal(form.closest('.modal-overlay').id);
+            });
+        });
+
+        // 点击空白关闭下拉菜单
+        document.addEventListener('click', function(e) {
+            const adminDropdown = document.getElementById('adminUserDropdown');
+            if (adminDropdown && !adminDropdown.contains(e.target)) {
+                adminDropdown.querySelector('.admin-dropdown-menu').classList.remove('show');
+            }
+        });
+
+        // 初始渲染：把领养中心内容渲染出来（确保图片与内容加载）
+        // 默认不应用任何过滤器（显示全部），用户可通过筛选按钮调整
+        filterAdoptionList();
+    });
+</script>
+</body>
+</html>
